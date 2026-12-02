@@ -166,6 +166,13 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: 'system-adapters/templates/go/go.mod'
+      # Fail if go.mod or go.sum is stale (`go mod tidy -diff`), or if a
+      # downloaded module does not match its go.sum hash (`go mod verify`).
+      - name: Verify go.mod and go.sum
+        working-directory: system-adapters/templates/go
+        run: |
+          go mod tidy -diff
+          go mod verify
       - name: Build Go template
         working-directory: system-adapters/templates/go
         run: go build ./...
