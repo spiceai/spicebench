@@ -60,13 +60,13 @@ jobs:
       packages: read
       id-token: write # RustFS credentials
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
       - uses: ./.github/actions/setup-cc
 
       - name: Log in to GHCR
         if: ${{ env.SYSTEM_UNDER_TEST == 'spice_cloud' }}
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -81,7 +81,7 @@ jobs:
       - name: Restore databricks adapter cache
         if: ${{ startsWith(env.SYSTEM_UNDER_TEST, 'databricks-') }}
         id: cache-databricks-adapter
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.spice/bin/databricks-system-adapter
           key: databricks-system-adapter-${{ runner.os }}-${{ hashFiles('system-adapters/databricks/Cargo.toml', 'system-adapters/databricks/Cargo.lock', 'system-adapters/databricks/src/**/*.rs', 'crates/system-adapter-protocol/Cargo.toml', 'crates/system-adapter-protocol/src/**/*.rs') }}
@@ -98,20 +98,20 @@ jobs:
 
       - name: Save databricks adapter cache
         if: ${{ startsWith(env.SYSTEM_UNDER_TEST, 'databricks-') && steps.build-databricks-adapter.outcome == 'success' }}
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.spice/bin/databricks-system-adapter
           key: databricks-system-adapter-${{ runner.os }}-${{ hashFiles('system-adapters/databricks/Cargo.toml', 'system-adapters/databricks/Cargo.lock', 'system-adapters/databricks/src/**/*.rs', 'crates/system-adapter-protocol/Cargo.toml', 'crates/system-adapter-protocol/src/**/*.rs') }}
 
       - name: Setup Go
         if: ${{ startsWith(env.SYSTEM_UNDER_TEST, 'databricks-') }}
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
           go-version: '1.23'
 
       - name: Checkout adbc-databricks Go driver
         if: ${{ startsWith(env.SYSTEM_UNDER_TEST, 'databricks-') }}
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           repository: spiceai/adbc-databricks
           ref: spicebench
@@ -129,13 +129,13 @@ jobs:
 
       - name: Install ADBC Postgres driver
         if: ${{ startsWith(env.SYSTEM_UNDER_TEST, 'databricks-') }}
-        uses: columnar-tech/setup-dbc@v1
+        uses: columnar-tech/setup-dbc@ef4bdac93f5792831ebebe3fa2d848a040558caa # v1
         with:
           drivers: postgresql
 
       - name: Install ADBC FlightSQL driver
         if: ${{ env.SYSTEM_UNDER_TEST == 'spice_cloud' }}
-        uses: columnar-tech/setup-dbc@v1
+        uses: columnar-tech/setup-dbc@ef4bdac93f5792831ebebe3fa2d848a040558caa # v1
         with:
           drivers: flightsql
 
