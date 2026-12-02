@@ -27,7 +27,7 @@ jobs:
           cache: true
 
       - name: Build databricks system adapter
-        run: cargo build --manifest-path system-adapters/databricks/Cargo.toml
+        run: cargo build --locked --manifest-path system-adapters/databricks/Cargo.toml
 
       - name: Upload binary artifact
         uses: actions/upload-artifact@v4
