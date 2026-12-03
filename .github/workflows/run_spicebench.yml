@@ -93,7 +93,7 @@ jobs:
         id: build-databricks-adapter
         run: |
           mkdir -p ~/.spice/bin
-          cargo build --manifest-path system-adapters/databricks/Cargo.toml
+          cargo build --locked --manifest-path system-adapters/databricks/Cargo.toml
           install -m 755 system-adapters/databricks/target/debug/databricks-system-adapter ~/.spice/bin/databricks-system-adapter
 
       - name: Save databricks adapter cache

@@ -124,11 +124,11 @@ jobs:
           toolchain: 1.91
           cache: false
       - name: Build Rust template
-        run: cargo build --manifest-path system-adapters/templates/rust/Cargo.toml
+        run: cargo build --locked --manifest-path system-adapters/templates/rust/Cargo.toml
       - name: Smoke test Rust template (HTTP setup)
         run: |
           set -euo pipefail
-          cargo run --manifest-path system-adapters/templates/rust/Cargo.toml -- --transport http --host 127.0.0.1 --port 18082 --path /jsonrpc > /tmp/rust-template.log 2>&1 &
+          cargo run --locked --manifest-path system-adapters/templates/rust/Cargo.toml -- --transport http --host 127.0.0.1 --port 18082 --path /jsonrpc > /tmp/rust-template.log 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
 
@@ -166,6 +166,13 @@ jobs:
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
           go-version-file: 'system-adapters/templates/go/go.mod'
+      # Fail if go.mod or go.sum is stale (`go mod tidy -diff`), or if a
+      # downloaded module does not match its go.sum hash (`go mod verify`).
+      - name: Verify go.mod and go.sum
+        working-directory: system-adapters/templates/go
+        run: |
+          go mod tidy -diff
+          go mod verify
       - name: Build Go template
         working-directory: system-adapters/templates/go
         run: go build ./...

@@ -33,7 +33,7 @@ runs:
       shell: bash
       run: |
         mkdir -p ~/.spice/bin
-        cargo build -p spicebench --release
+        cargo build --locked -p spicebench --release
         install -m 755 target/release/spicebench ~/.spice/bin/spicebench
 
     - name: Save spicebench cache
