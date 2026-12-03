@@ -124,11 +124,11 @@ jobs:
           toolchain: 1.91
           cache: false
       - name: Build Rust template
-        run: cargo build --manifest-path system-adapters/templates/rust/Cargo.toml
+        run: cargo build --locked --manifest-path system-adapters/templates/rust/Cargo.toml
       - name: Smoke test Rust template (HTTP setup)
         run: |
           set -euo pipefail
-          cargo run --manifest-path system-adapters/templates/rust/Cargo.toml -- --transport http --host 127.0.0.1 --port 18082 --path /jsonrpc > /tmp/rust-template.log 2>&1 &
+          cargo run --locked --manifest-path system-adapters/templates/rust/Cargo.toml -- --transport http --host 127.0.0.1 --port 18082 --path /jsonrpc > /tmp/rust-template.log 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
 

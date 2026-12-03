@@ -151,7 +151,7 @@ jobs:
         if: steps.cache-spicebench.outputs.cache-hit != 'true'
         run: |
           mkdir -p ~/.spice/bin
-          cargo build --release --features duckdb -p spicebench
+          cargo build --locked --release --features duckdb -p spicebench
           install -m 755 target/release/spicebench ~/.spice/bin/spicebench
 
       # Credentials for the spicebench bucket in RustFS, passed only to the steps
