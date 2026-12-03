@@ -5,13 +5,13 @@ lint: check test clippy
 
 # Individual check targets
 check:
-	cargo check --workspace
+	cargo check --locked --workspace
 
 test:
-	cargo test -p spicebench
+	cargo test --locked -p spicebench
 
 clippy:
-	cargo clippy -p spicebench --all-targets -- -D warnings
+	cargo clippy --locked -p spicebench --all-targets -- -D warnings
 
 # Format checking
 fmt-check:
@@ -22,7 +22,7 @@ fmt:
 	cargo fmt --all
 
 clippy-fix:
-	cargo clippy -p spicebench --all-targets --fix --allow-dirty --allow-staged
+	cargo clippy --locked -p spicebench --all-targets --fix --allow-dirty --allow-staged
 
 # Run all fixes
 fix: fmt clippy-fix
@@ -32,10 +32,10 @@ fix: fmt clippy-fix
 ################################################################################
 
 build:
-	cargo build --release -p spicebench
+	cargo build --locked --release -p spicebench
 
 build-dev:
-	cargo build -p spicebench
+	cargo build --locked -p spicebench
 
 ################################################################################
 # Install targets                                                              #
