@@ -198,12 +198,12 @@ jobs:
       packages: read
       id-token: write # RustFS credentials
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
       - uses: ./.github/actions/setup-cc
 
       - name: Log in to GHCR
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -216,12 +216,12 @@ jobs:
 
       - name: Install ADBC Postgres driver
         if: ${{ startsWith(inputs.system_under_test, 'postgres-') }}
-        uses: columnar-tech/setup-dbc@v1
+        uses: columnar-tech/setup-dbc@ef4bdac93f5792831ebebe3fa2d848a040558caa # v1
         with:
           drivers: postgresql
 
       - name: Install ADBC FlightSQL driver
-        uses: columnar-tech/setup-dbc@v1
+        uses: columnar-tech/setup-dbc@ef4bdac93f5792831ebebe3fa2d848a040558caa # v1
         with:
           drivers: flightsql
 
