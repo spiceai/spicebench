@@ -26,15 +26,15 @@ version = "0.1.0"
 
 [workspace.dependencies]
 anyhow = "1.0.99"
-arrow = { version = "59.3.0", features = ["prettyprint"] }
+arrow = { version = "60.2.0", features = ["prettyprint"] }
 aws-config = { version = "1" }
 aws-sdk-dynamodb = { version = "1" }
-arrow-array = "59.3.0"
-arrow-buffer = "59.3.0"
-arrow-cast = "59.3.0"
-arrow-flight = "59.3.0"
-arrow-ipc = "59.3.0"
-arrow-schema = "59.3.0"
+arrow-array = "60.2.0"
+arrow-buffer = "60.2.0"
+arrow-cast = "60.2.0"
+arrow-flight = "60.2.0"
+arrow-ipc = "60.2.0"
+arrow-schema = "60.2.0"
 async-trait = "0.1.89"
 base64 = "0.22.1"
 byte-unit = "5.1.4"
