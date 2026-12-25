@@ -193,13 +193,17 @@ jobs:
     name: Run spicebench (streaming - ${{ inputs.system_under_test }})
     runs-on: spiceai-dev-runners
     timeout-minutes: 150
+    permissions:
+      contents: read
+      packages: read
+      id-token: write # RustFS credentials
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
       - uses: ./.github/actions/setup-cc
 
       - name: Log in to GHCR
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -212,12 +216,12 @@ jobs:
 
       - name: Install ADBC Postgres driver
         if: ${{ startsWith(inputs.system_under_test, 'postgres-') }}
-        uses: columnar-tech/setup-dbc@v1
+        uses: columnar-tech/setup-dbc@ef4bdac93f5792831ebebe3fa2d848a040558caa # v1
         with:
           drivers: postgresql
 
       - name: Install ADBC FlightSQL driver
-        uses: columnar-tech/setup-dbc@v1
+        uses: columnar-tech/setup-dbc@ef4bdac93f5792831ebebe3fa2d848a040558caa # v1
         with:
           drivers: flightsql
 
@@ -275,6 +279,16 @@ jobs:
           STALE=$(printf '%s\n' "${OUT}" | sed -n 's/^STALE=//p')
           echo "### MongoDB: ${COUNT:-?} \`spidapter_*\` database(s) on Atlas at job start; swept ${STALE:-0} stale (>=2 days old)" >> "${GITHUB_STEP_SUMMARY}"
 
+      # Credentials for the spicebench bucket in RustFS, passed only to the steps
+      # that use the bucket.
+      - name: Get RustFS credentials
+        id: rustfs
+        uses: spiceai/spiceai/.github/actions/rustfs-credentials@673c0d1ae313d52799b45e836359906217688be9 # trunk
+        with:
+          endpoint: ${{ vars.RUSTFS_ENDPOINT }}
+          duration-seconds: '9000'
+          export-env: 'false'
+
       - name: Run spicebench
         env:
           # spidapter exchanges these client credentials for a fresh OAuth token
@@ -296,7 +310,7 @@ jobs:
           ETL_PREFIX: ${{ inputs.bootstrap && 'data-gen-bootstrap' || (inputs.etl_type == 'changes' && 'data-gen-mutable' || 'data-gen') }}
           ETL_REGION: us-east-1
           ETL_SINK: adbc
-          SCHEDULER_STATE_LOCATION: s3://spiceai-testing-cluster-state/spicebench-scheduler-state-${{ github.run_id }}/
+          SCHEDULER_STATE_LOCATION: s3://spiceai-ci-testing-cluster-state/spicebench-scheduler-state-${{ github.run_id }}/
           BOOTSTRAP: ${{ inputs.bootstrap || 'false' }}
           # Bootstrap datasets have checkpoints too (cp0 = full base, then per
           # mutation interval), so checkpoint validation applies like normal runs.
@@ -304,9 +318,10 @@ jobs:
           CHECKPOINT_VALIDATION_TIMEOUT: ${{ inputs.checkpoint_validation_timeout || '3600' }}
           SCRAPE_SUT_METRICS: 'true'
           SPICEAI_BENCHMARK_METRICS_KEY: ${{ secrets.SPICEAI_BENCHMARK_METRICS_KEY }}
-          MINIO_ENDPOINT: ${{ secrets.MINIO_ENDPOINT }}
-          AWS_ACCESS_KEY_ID: ${{ secrets.MINIO_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.MINIO_SECRET_ACCESS_KEY }}
+          MINIO_ENDPOINT: ${{ vars.RUSTFS_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ steps.rustfs.outputs.access-key-id }}
+          AWS_SECRET_ACCESS_KEY: ${{ steps.rustfs.outputs.secret-access-key }}
+          AWS_SESSION_TOKEN: ${{ steps.rustfs.outputs.session-token }}
           S3_AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           S3_AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           EC2_SUBNET_ID: ${{ vars.EC2_SUBNET_ID }}

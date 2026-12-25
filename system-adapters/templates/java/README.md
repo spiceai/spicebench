@@ -57,3 +57,11 @@ spicebench run \
 - Update `setup` to match your real target system and credentials.
 - `metrics` returns zero values by default and includes commented examples for where to poll real SUT telemetry.
 - The current `spicebench` benchmark path uses `setup`, `metrics`, and `teardown` plus the ADBC connection returned from `setup`.
+
+## Dependency lock
+
+`lockfile.json` records each dependency and build plugin with its SHA-256 checksum. The build fails if a dependency is different from the lock file. After you change `pom.xml`, generate the lock file again and commit it:
+
+```bash
+mvn -f system-adapters/templates/java/pom.xml io.github.chains-project:maven-lockfile:5.19.0:generate
+```

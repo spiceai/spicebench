@@ -55,14 +55,18 @@ jobs:
     name: Run spicebench
     runs-on: spiceai-dev-runners
     timeout-minutes: 600
+    permissions:
+      contents: read
+      packages: read
+      id-token: write # RustFS credentials
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
       - uses: ./.github/actions/setup-cc
 
       - name: Log in to GHCR
         if: ${{ env.SYSTEM_UNDER_TEST == 'spice_cloud' }}
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -77,7 +81,7 @@ jobs:
       - name: Restore databricks adapter cache
         if: ${{ startsWith(env.SYSTEM_UNDER_TEST, 'databricks-') }}
         id: cache-databricks-adapter
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.spice/bin/databricks-system-adapter
           key: databricks-system-adapter-${{ runner.os }}-${{ hashFiles('system-adapters/databricks/Cargo.toml', 'system-adapters/databricks/Cargo.lock', 'system-adapters/databricks/src/**/*.rs', 'crates/system-adapter-protocol/Cargo.toml', 'crates/system-adapter-protocol/src/**/*.rs') }}
@@ -89,25 +93,25 @@ jobs:
         id: build-databricks-adapter
         run: |
           mkdir -p ~/.spice/bin
-          cargo build --manifest-path system-adapters/databricks/Cargo.toml
+          cargo build --locked --manifest-path system-adapters/databricks/Cargo.toml
           install -m 755 system-adapters/databricks/target/debug/databricks-system-adapter ~/.spice/bin/databricks-system-adapter
 
       - name: Save databricks adapter cache
         if: ${{ startsWith(env.SYSTEM_UNDER_TEST, 'databricks-') && steps.build-databricks-adapter.outcome == 'success' }}
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.spice/bin/databricks-system-adapter
           key: databricks-system-adapter-${{ runner.os }}-${{ hashFiles('system-adapters/databricks/Cargo.toml', 'system-adapters/databricks/Cargo.lock', 'system-adapters/databricks/src/**/*.rs', 'crates/system-adapter-protocol/Cargo.toml', 'crates/system-adapter-protocol/src/**/*.rs') }}
 
       - name: Setup Go
         if: ${{ startsWith(env.SYSTEM_UNDER_TEST, 'databricks-') }}
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
           go-version: '1.23'
 
       - name: Checkout adbc-databricks Go driver
         if: ${{ startsWith(env.SYSTEM_UNDER_TEST, 'databricks-') }}
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           repository: spiceai/adbc-databricks
           ref: spicebench
@@ -125,13 +129,13 @@ jobs:
 
       - name: Install ADBC Postgres driver
         if: ${{ startsWith(env.SYSTEM_UNDER_TEST, 'databricks-') }}
-        uses: columnar-tech/setup-dbc@v1
+        uses: columnar-tech/setup-dbc@ef4bdac93f5792831ebebe3fa2d848a040558caa # v1
         with:
           drivers: postgresql
 
       - name: Install ADBC FlightSQL driver
         if: ${{ env.SYSTEM_UNDER_TEST == 'spice_cloud' }}
-        uses: columnar-tech/setup-dbc@v1
+        uses: columnar-tech/setup-dbc@ef4bdac93f5792831ebebe3fa2d848a040558caa # v1
         with:
           drivers: flightsql
 
@@ -145,6 +149,16 @@ jobs:
           nightly_tag: ${{ vars.SPICE_NIGHTLY_TAG || 'latest' }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
           package_read_token: ${{ secrets.SPICEBENCH_PACKAGE_READER_TOKEN }}
+
+      # Credentials for the spicebench bucket in RustFS, passed only to the steps
+      # that use the bucket.
+      - name: Get RustFS credentials
+        id: rustfs
+        uses: spiceai/spiceai/.github/actions/rustfs-credentials@673c0d1ae313d52799b45e836359906217688be9 # trunk
+        with:
+          endpoint: ${{ vars.RUSTFS_ENDPOINT }}
+          duration-seconds: '36000'
+          export-env: 'false'
 
       - name: Run spicebench
         env:
@@ -173,21 +187,20 @@ jobs:
           ETL_PREFIX: ${{ env.ETL_TYPE == 'changes' && 'data-gen-mutable' || 'data-gen' }}
           ETL_REGION: us-east-1
           ETL_SINK: adbc
-          SCHEDULER_STATE_LOCATION: s3://spiceai-testing-cluster-state/spicebench-scheduler-state-${{ github.run_id }}/
+          SCHEDULER_STATE_LOCATION: s3://spiceai-ci-testing-cluster-state/spicebench-scheduler-state-${{ github.run_id }}/
           VALIDATE_CHECKPOINT_RESULTS: 'true'
           SCRAPE_SUT_METRICS: 'true'
           SPICEAI_BENCHMARK_METRICS_KEY: ${{ secrets.SPICEAI_BENCHMARK_METRICS_KEY }}
-          MINIO_ENDPOINT: ${{ secrets.MINIO_ENDPOINT }}
-          AWS_ACCESS_KEY_ID: ${{ secrets.MINIO_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.MINIO_SECRET_ACCESS_KEY }}
+          MINIO_ENDPOINT: ${{ vars.RUSTFS_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ steps.rustfs.outputs.access-key-id }}
+          AWS_SECRET_ACCESS_KEY: ${{ steps.rustfs.outputs.secret-access-key }}
+          AWS_SESSION_TOKEN: ${{ steps.rustfs.outputs.session-token }}
           S3_AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           S3_AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           SPIDAPTER_APP_MEMORY_LIMIT: '62Gi'
           SPIDAPTER_EXECUTOR_MEMORY_LIMIT: '62Gi'
           SPIDAPTER_EPHEMERAL_STORAGE_LIMIT_GB: '256Gi'
           SPIDAPTER_ORGANIZATION_TAG: spicehq
-          SPIDAPTER_ICEBERG_REGION: us-west-1
-          SPIDAPTER_ICEBERG_CATALOG_FROM: iceberg:https://glue.us-west-1.amazonaws.com/iceberg/v1/catalogs/211125479522/namespaces
         run: |
           set -euo pipefail
           export RUST_LOG='info,etl::sink::adbc=debug'
@@ -220,8 +233,6 @@ jobs:
             ADAPTER_DOCKER_OPTS="${ADAPTER_DOCKER_OPTS} -e SPIDAPTER_APP_MEMORY_LIMIT"
             ADAPTER_DOCKER_OPTS="${ADAPTER_DOCKER_OPTS} -e SPIDAPTER_EXECUTOR_MEMORY_LIMIT"
             ADAPTER_DOCKER_OPTS="${ADAPTER_DOCKER_OPTS} -e SPIDAPTER_EPHEMERAL_STORAGE_LIMIT_GB"
-            ADAPTER_DOCKER_OPTS="${ADAPTER_DOCKER_OPTS} -e SPIDAPTER_ICEBERG_REGION"
-            ADAPTER_DOCKER_OPTS="${ADAPTER_DOCKER_OPTS} -e SPIDAPTER_ICEBERG_CATALOG_FROM"
 
             ADAPTER_CMD="docker"
             ADAPTER_ARGS="${ADAPTER_DOCKER_OPTS} ghcr.io/spiceai/spidapter:latest stdio --verbose"
