@@ -94,33 +94,15 @@ fn total_rows_for_table(table: &str, scale_factor: f64) -> u64 {
 /// All fields are set to nullable so that delete-mutation rows (which contain
 /// nulls for non-PK columns) can be represented in the same batch.
 fn native_tpch_schema(table: &str) -> SchemaRef {
-    use tpchgen_arrow::RecordBatchIterator as _;
-
     let schema: SchemaRef = match table {
-        "region" => RegionArrow::new(RegionGenerator::new(1.0, 1, 1))
-            .schema()
-            .clone(),
-        "nation" => NationArrow::new(NationGenerator::new(1.0, 1, 1))
-            .schema()
-            .clone(),
-        "supplier" => SupplierArrow::new(SupplierGenerator::new(1.0, 1, 1))
-            .schema()
-            .clone(),
-        "customer" => CustomerArrow::new(CustomerGenerator::new(1.0, 1, 1))
-            .schema()
-            .clone(),
-        "part" => PartArrow::new(PartGenerator::new(1.0, 1, 1))
-            .schema()
-            .clone(),
-        "partsupp" => PartSuppArrow::new(PartSuppGenerator::new(1.0, 1, 1))
-            .schema()
-            .clone(),
-        "orders" => OrderArrow::new(OrderGenerator::new(1.0, 1, 1))
-            .schema()
-            .clone(),
-        "lineitem" => LineItemArrow::new(LineItemGenerator::new(1.0, 1, 1))
-            .schema()
-            .clone(),
+        "region" => RegionArrow::schema_ref(),
+        "nation" => NationArrow::schema_ref(),
+        "supplier" => SupplierArrow::schema_ref(),
+        "customer" => CustomerArrow::schema_ref(),
+        "part" => PartArrow::schema_ref(),
+        "partsupp" => PartSuppArrow::schema_ref(),
+        "orders" => OrderArrow::schema_ref(),
+        "lineitem" => LineItemArrow::schema_ref(),
         _ => unreachable!("unknown TPC-H table: {table}"),
     };
 
@@ -155,7 +137,7 @@ fn generate_raw_batch(table: &str, scale_factor: f64, part: i32, part_count: i32
     // Use a batch size large enough to capture all rows for this part in one call.
     let batch_size = total_rows_for_table(table, scale_factor) as usize;
 
-    let batch: Option<RecordBatch> = match table {
+    let batch = match table {
         "region" => RegionArrow::new(RegionGenerator::new(scale_factor, part, part_count))
             .with_batch_size(batch_size)
             .next(),
@@ -183,7 +165,10 @@ fn generate_raw_batch(table: &str, scale_factor: f64, part: i32, part_count: i32
         _ => unreachable!("unknown TPC-H table: {table}"),
     };
 
-    batch.unwrap_or_else(|| RecordBatch::new_empty(native_tpch_schema(table)))
+    batch.map_or_else(
+        || RecordBatch::new_empty(native_tpch_schema(table)),
+        |batch| batch.expect("generated TPC-H columns match their schema"),
+    )
 }
 
 // ---------------------------------------------------------------------------
