@@ -41,7 +41,7 @@ byte-unit = "5.1.4"
 bytes = "1.10.0"
 chrono = "0.4.44"
 clap = { version = "4.5.54", features = ["derive", "env"] }
-duckdb = "1.4.4" # DuckDB v1.4.4, the line spiceai/spiceai uses (patched to the spiceai/duckdb-rs arrow-59 fork below)
+duckdb = "1.20001.0" # DuckDB v2.0.1, built on Arrow 60
 mongodb = { version = "3.5.2" }
 duration-parse = { path = "crates/duration-parse" }
 tpchgen = "4.0.0"
@@ -174,24 +174,21 @@ sqlite = []
 turso = []
 
 [patch.crates-io]
-# Patch duckdb for direct dependencies and spiceai_duckdb_fork for datafusion-table-providers
-duckdb = { git = "https://github.com/spiceai/duckdb-rs.git", rev = "8ee430737cb6999025d0b29672ec6cb92df19b6d" } # branch: spiceai-1.4.4-patches (DuckDB 1.4.4, arrow 59)
-
 # arrow-rs 60.2 with spice patches
-arrow = { git = "https://github.com/spiceai/arrow-rs.git", rev = "491de35f556a3d6516126905c878a7f767689015" }        # branch: sgrebnov/spiceai-60-patches
-arrow-arith = { git = "https://github.com/spiceai/arrow-rs.git", rev = "491de35f556a3d6516126905c878a7f767689015" }  # branch: sgrebnov/spiceai-60-patches
-arrow-array = { git = "https://github.com/spiceai/arrow-rs.git", rev = "491de35f556a3d6516126905c878a7f767689015" }  # branch: sgrebnov/spiceai-60-patches
-arrow-buffer = { git = "https://github.com/spiceai/arrow-rs.git", rev = "491de35f556a3d6516126905c878a7f767689015" } # branch: sgrebnov/spiceai-60-patches
-arrow-cast = { git = "https://github.com/spiceai/arrow-rs.git", rev = "491de35f556a3d6516126905c878a7f767689015" }   # branch: sgrebnov/spiceai-60-patches
-arrow-csv = { git = "https://github.com/spiceai/arrow-rs.git", rev = "491de35f556a3d6516126905c878a7f767689015" }    # branch: sgrebnov/spiceai-60-patches
-arrow-data = { git = "https://github.com/spiceai/arrow-rs.git", rev = "491de35f556a3d6516126905c878a7f767689015" }   # branch: sgrebnov/spiceai-60-patches
-arrow-flight = { git = "https://github.com/spiceai/arrow-rs.git", rev = "491de35f556a3d6516126905c878a7f767689015" } # branch: sgrebnov/spiceai-60-patches
-arrow-ipc = { git = "https://github.com/spiceai/arrow-rs.git", rev = "491de35f556a3d6516126905c878a7f767689015" }    # branch: sgrebnov/spiceai-60-patches
-arrow-json = { git = "https://github.com/spiceai/arrow-rs.git", rev = "491de35f556a3d6516126905c878a7f767689015" }   # branch: sgrebnov/spiceai-60-patches
-arrow-ord = { git = "https://github.com/spiceai/arrow-rs.git", rev = "491de35f556a3d6516126905c878a7f767689015" }    # branch: sgrebnov/spiceai-60-patches
-arrow-row = { git = "https://github.com/spiceai/arrow-rs.git", rev = "491de35f556a3d6516126905c878a7f767689015" }    # branch: sgrebnov/spiceai-60-patches
-arrow-schema = { git = "https://github.com/spiceai/arrow-rs.git", rev = "491de35f556a3d6516126905c878a7f767689015" } # branch: sgrebnov/spiceai-60-patches
-arrow-select = { git = "https://github.com/spiceai/arrow-rs.git", rev = "491de35f556a3d6516126905c878a7f767689015" } # branch: sgrebnov/spiceai-60-patches
-arrow-string = { git = "https://github.com/spiceai/arrow-rs.git", rev = "491de35f556a3d6516126905c878a7f767689015" } # branch: sgrebnov/spiceai-60-patches
-parquet = { git = "https://github.com/spiceai/arrow-rs.git", rev = "491de35f556a3d6516126905c878a7f767689015" }      # branch: sgrebnov/spiceai-60-patches
+arrow = { git = "https://github.com/spiceai/arrow-rs.git", rev = "0a7c3d34825077a17213fcb3511c2979bb8bd9fd" }        # branch: spiceai-60
+arrow-arith = { git = "https://github.com/spiceai/arrow-rs.git", rev = "0a7c3d34825077a17213fcb3511c2979bb8bd9fd" }  # branch: spiceai-60
+arrow-array = { git = "https://github.com/spiceai/arrow-rs.git", rev = "0a7c3d34825077a17213fcb3511c2979bb8bd9fd" }  # branch: spiceai-60
+arrow-buffer = { git = "https://github.com/spiceai/arrow-rs.git", rev = "0a7c3d34825077a17213fcb3511c2979bb8bd9fd" } # branch: spiceai-60
+arrow-cast = { git = "https://github.com/spiceai/arrow-rs.git", rev = "0a7c3d34825077a17213fcb3511c2979bb8bd9fd" }   # branch: spiceai-60
+arrow-csv = { git = "https://github.com/spiceai/arrow-rs.git", rev = "0a7c3d34825077a17213fcb3511c2979bb8bd9fd" }    # branch: spiceai-60
+arrow-data = { git = "https://github.com/spiceai/arrow-rs.git", rev = "0a7c3d34825077a17213fcb3511c2979bb8bd9fd" }   # branch: spiceai-60
+arrow-flight = { git = "https://github.com/spiceai/arrow-rs.git", rev = "0a7c3d34825077a17213fcb3511c2979bb8bd9fd" } # branch: spiceai-60
+arrow-ipc = { git = "https://github.com/spiceai/arrow-rs.git", rev = "0a7c3d34825077a17213fcb3511c2979bb8bd9fd" }    # branch: spiceai-60
+arrow-json = { git = "https://github.com/spiceai/arrow-rs.git", rev = "0a7c3d34825077a17213fcb3511c2979bb8bd9fd" }   # branch: spiceai-60
+arrow-ord = { git = "https://github.com/spiceai/arrow-rs.git", rev = "0a7c3d34825077a17213fcb3511c2979bb8bd9fd" }    # branch: spiceai-60
+arrow-row = { git = "https://github.com/spiceai/arrow-rs.git", rev = "0a7c3d34825077a17213fcb3511c2979bb8bd9fd" }    # branch: spiceai-60
+arrow-schema = { git = "https://github.com/spiceai/arrow-rs.git", rev = "0a7c3d34825077a17213fcb3511c2979bb8bd9fd" } # branch: spiceai-60
+arrow-select = { git = "https://github.com/spiceai/arrow-rs.git", rev = "0a7c3d34825077a17213fcb3511c2979bb8bd9fd" } # branch: spiceai-60
+arrow-string = { git = "https://github.com/spiceai/arrow-rs.git", rev = "0a7c3d34825077a17213fcb3511c2979bb8bd9fd" } # branch: spiceai-60
+parquet = { git = "https://github.com/spiceai/arrow-rs.git", rev = "0a7c3d34825077a17213fcb3511c2979bb8bd9fd" }      # branch: spiceai-60
 
